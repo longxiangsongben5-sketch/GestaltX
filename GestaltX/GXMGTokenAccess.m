@@ -458,7 +458,9 @@ static int64_t GXMGLegacyTokenForGroup(NSString *group, NSMutableDictionary<NSSt
         NSArray<NSString *> *groups = [GXEntitlementsReader usableAppGroups];
         diagnostics[@"groups"] = groups;
         NSOperatingSystemVersion os = NSProcessInfo.processInfo.operatingSystemVersion;
-        BOOL needRace = (os.majorVersion > 27) || (os.majorVersion == 27 && os.minorVersion >= 3);
+        // race26 experiment: also race on iOS 26, where the legacy query
+        // returns no SystemGroup token (tok=0 on 26.3.1).
+        BOOL needRace = (os.majorVersion < 27) || (os.majorVersion > 27) || (os.majorVersion == 27 && os.minorVersion >= 3);
         NSString *osText = [NSString stringWithFormat:@"%ld.%ld.%ld", (long)os.majorVersion, (long)os.minorVersion, (long)os.patchVersion];
         diagnostics[@"os"] = osText;
         if (!groups.count) {
